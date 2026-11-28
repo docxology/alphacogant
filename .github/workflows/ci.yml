@@ -95,7 +95,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ActiveInferenceInstitute/COGANT
-          ref: 5ea2a440bed9cd447e1dd70faae6ce49f0dfee8b
+          ref: c710bdb2662e2c2c24a942d6a0a2e81981229750
           path: .upstream/COGANT
           submodules: false
           persist-credentials: false
@@ -104,7 +104,7 @@ jobs:
           uv run --with './.upstream/COGANT/cogant' python - <<'PYCODE'
           import cogant
           import pytest
-          assert cogant.__version__ == "0.7.0"
+          assert cogant.__version__ == "0.8.0"
           raise SystemExit(pytest.main(["tests/test_cogant_integration.py", "-q"]))
           PYCODE
   manuscript:
