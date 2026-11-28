@@ -1,16 +1,16 @@
 # Bound interoperability to reviewed GNN and COGANT profiles
 
-Reviewed on 2026-10-16 against public sources. The base package does not depend
-on GNN or COGANT; its NumPy engine, finite-profile parser, and CLI run standalone.
+Reviewed on 2026-11-28 against the pinned sources below. The NumPy engine,
+finite-profile parser, and CLI run without GNN or COGANT.
 
 | Upstream | Reviewed revision | Contract used |
 | --- | --- | --- |
 | [GNN](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/2b105fde2c0f8fcd50eec5a45ab22d9925c01383) | `2b105fde2c0f8fcd50eec5a45ab22d9925c01383` | GNN v1.1 section/declaration/connection syntax and parameter axes |
-| [COGANT](https://github.com/ActiveInferenceInstitute/COGANT/tree/5ea2a440bed9cd447e1dd70faae6ce49f0dfee8b) | `5ea2a440bed9cd447e1dd70faae6ce49f0dfee8b` (0.7.0) | Complete authoritative `gnn-matrices` fences and matrix-driven inference |
+| [COGANT](https://github.com/ActiveInferenceInstitute/COGANT/tree/c710bdb2662e2c2c24a942d6a0a2e81981229750) | `c710bdb2662e2c2c24a942d6a0a2e81981229750` (0.8.0) | Complete authoritative `gnn-matrices` fences and matrix-driven inference |
 
 The GNN reference is the current [normative syntax specification](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/2b105fde2c0f8fcd50eec5a45ab22d9925c01383/docs/gnn/gnn_syntax.md).
-The [COGANT inference guide](https://github.com/ActiveInferenceInstitute/COGANT/blob/5ea2a440bed9cd447e1dd70faae6ce49f0dfee8b/cogant/docs/api/inference.md)
-and [finite-model guide](https://github.com/ActiveInferenceInstitute/COGANT/blob/5ea2a440bed9cd447e1dd70faae6ce49f0dfee8b/cogant/docs/api/finite_models.md)
+The [COGANT inference guide](https://github.com/ActiveInferenceInstitute/COGANT/blob/c710bdb2662e2c2c24a942d6a0a2e81981229750/cogant/docs/api/inference.md)
+and [finite-model guide](https://github.com/ActiveInferenceInstitute/COGANT/blob/c710bdb2662e2c2c24a942d6a0a2e81981229750/cogant/docs/api/finite_models.md)
 separate authored declarations from evidence-bearing repository extraction.
 AlphaCOGANT follows that distinction: successful compilation or execution
 establishes behavior of this reduced model, not behavior of a real company.
@@ -29,7 +29,7 @@ Run the optional real COGANT parser and inference test with the reviewed revisio
 uv sync --locked --extra dev
 # A source checkout is enough; do not initialize upstream evaluation fixtures.
 git clone --no-recurse-submodules https://github.com/ActiveInferenceInstitute/COGANT.git output/upstream/COGANT
-git -C output/upstream/COGANT checkout --detach 5ea2a440bed9cd447e1dd70faae6ce49f0dfee8b
+git -C output/upstream/COGANT checkout --detach c710bdb2662e2c2c24a942d6a0a2e81981229750
 uv run --with './output/upstream/COGANT/cogant' pytest tests/test_cogant_integration.py -q
 ```
 
