@@ -6,6 +6,7 @@ Documentation in this directory is authored source, not generated output.
 
 - Keep each file modular: one purpose, one technical surface.
 - Prefer links to source-owned paths over copying large code snippets.
+- Follow the [API documentation guidance](api/AGENTS.md) for interface changes.
 - Keep claim language aligned with `docs/claim_boundaries.md` and the manuscript
   limitations section.
 - When a doc references a generated artifact, name the source script that creates it.
