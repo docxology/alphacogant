@@ -97,28 +97,35 @@ The shared validator writes its own reports under `output/`.
 The contained renderer above remains the standalone release workflow.
 
 From the AlphaCOGANT checkout, commit the changes you intend to verify. The
-disposable clone uses the source checkout's committed `HEAD`.
+disposable clone uses the source checkout's committed `HEAD`. The recipe
+stops on failure and checks both revisions before generating inputs.
 
 ```bash
-project_source="$(pwd -P)"
-project_revision="$(git -C "$project_source" rev-parse --verify HEAD)"
-git clone https://github.com/docxology/template.git ../template-renderer
-renderer_root="$(cd ../template-renderer && pwd -P)"
-git -C "$renderer_root" checkout --detach 87704feae0a4490ef7dad9c931d268e8c30273c2
-(cd "$renderer_root" && uv sync --locked --no-dev)
-mkdir -p "$renderer_root/projects/working"
-git clone "$project_source" "$renderer_root/projects/working/alphacogant"
-cd "$renderer_root/projects/working/alphacogant"
-git checkout --detach "$project_revision"
-uv sync --locked --extra dev
-uv run --locked python scripts/run_alphacogant_demo.py
-uv run --locked python scripts/y_generate_figures.py
-uv run --locked python scripts/z_generate_manuscript_variables.py
-uv run --locked python scripts/z_generate_manuscript_variables.py --check
+(
+  set -eu
+  project_source="$(pwd -P)"
+  project_revision="$(git -C "$project_source" rev-parse --verify HEAD)"
+  renderer_revision=87704feae0a4490ef7dad9c931d268e8c30273c2
+  git clone https://github.com/docxology/template.git ../template-renderer
+  renderer_root="$(cd ../template-renderer && pwd -P)"
+  git -C "$renderer_root" checkout --detach "$renderer_revision"
+  test "$(git -C "$renderer_root" rev-parse --verify HEAD)" = "$renderer_revision"
+  (cd "$renderer_root" && uv sync --locked --no-dev)
+  mkdir -p "$renderer_root/projects/working"
+  git clone "$project_source" "$renderer_root/projects/working/alphacogant"
+  cd "$renderer_root/projects/working/alphacogant"
+  git checkout --detach "$project_revision"
+  test "$(git rev-parse --verify HEAD)" = "$project_revision"
+  uv sync --locked --extra dev
+  uv run --locked python scripts/run_alphacogant_demo.py
+  uv run --locked python scripts/y_generate_figures.py
+  uv run --locked python scripts/z_generate_manuscript_variables.py
+  uv run --locked python scripts/z_generate_manuscript_variables.py --check
 
-cd "$renderer_root"
-uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/alphacogant
-uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/alphacogant
+  cd "$renderer_root"
+  uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/alphacogant
+  uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/alphacogant
+)
 ```
 
 Use Pandoc 3.14 with pandoc-crossref 0.3.26 built against that Pandoc
