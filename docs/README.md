@@ -7,6 +7,7 @@ the tables below identify one detailed owner for each subject.
 ## Get started
 
 - [Standalone setup and examples](quickstart.md)
+- [API index](api/README.md)
 - [Script and output inventory](scripts.md)
 - [Contribution and release checks](contributing.md)
 - [Release history](changelog.md), [maintenance backlog](backlog.md), and
