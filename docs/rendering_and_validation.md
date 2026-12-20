@@ -32,7 +32,8 @@ correctness of arbitrary literal prose.
 
 ## Produce a fresh contained bundle from checked current sources
 
-After regeneration, run the source-owned thin orchestrator:
+After regeneration, run the [contained renderer](../scripts/render_manuscript.py).
+Its input and output checks live in [the rendering module](../src/alphacogant/rendering.py).
 
 ```bash
 uv run --locked python scripts/render_manuscript.py \
@@ -66,7 +67,7 @@ bind the entire TeX/OS/native dependency closure. Use a fresh process and retain
 the actual environment when comparing results. An epoch is recorded context,
 not proof of clean Git state, input chronology or empirical calibration.
 
-The separate hosted manuscript job acquires checksum-pinned compatible Pandoc
+The separate [hosted manuscript job](../.github/workflows/ci.yml) acquires checksum-pinned compatible Pandoc
 and crossref binaries on a disposable runner, then regenerates/renders twice.
 It records generated-byte equality and actual PDF-page pixel equality separately
 from PDF-byte equality, and retains pages, figures and contact sheets for review.
@@ -95,10 +96,12 @@ Use a separate, disposable AlphaCOGANT checkout for this compatibility check.
 The shared validator writes its own reports under `output/`.
 The contained renderer above remains the standalone release workflow.
 
-From the AlphaCOGANT checkout:
+From the AlphaCOGANT checkout, commit the changes you intend to verify. The
+disposable clone uses the source checkout's committed `HEAD`.
 
 ```bash
 project_source="$(pwd -P)"
+project_revision="$(git -C "$project_source" rev-parse --verify HEAD)"
 git clone https://github.com/docxology/template.git ../template-renderer
 renderer_root="$(cd ../template-renderer && pwd -P)"
 git -C "$renderer_root" checkout --detach 87704feae0a4490ef7dad9c931d268e8c30273c2
@@ -106,7 +109,7 @@ git -C "$renderer_root" checkout --detach 87704feae0a4490ef7dad9c931d268e8c30273
 mkdir -p "$renderer_root/projects/working"
 git clone "$project_source" "$renderer_root/projects/working/alphacogant"
 cd "$renderer_root/projects/working/alphacogant"
-git checkout --detach
+git checkout --detach "$project_revision"
 uv sync --locked --extra dev
 uv run --locked python scripts/run_alphacogant_demo.py
 uv run --locked python scripts/y_generate_figures.py
@@ -123,7 +126,10 @@ version, plus XeLaTeX and BibTeX. The external stages write
 `output/pdf/alphacogant_combined.pdf`, `output/web/index.html`,
 `output/reports/validation_report.json`, and
 `output/reports/rendered_provenance.json` in the working project.
-They use the manuscript's PDF and HTML configuration.
+They use the manuscript's PDF and HTML configuration. Record
+`project_revision` and the Template revision with the validation and
+provenance reports. These stages check Template compatibility. The
+contained release workflow above has its own receipt and inspection steps.
 
 See the pinned [project integration guide](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/projects/README.md#L208-L223),
 [manuscript resolver](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/infrastructure/core/project_paths.py#L59-L75),

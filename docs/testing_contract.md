@@ -24,11 +24,13 @@ The suite covers:
 
 Manuscript checks cover unique section-reference targets and bibliography keys.
 They do not prove literal scientific claims or ban arbitrary source wording.
-`tests/test_scripts.py` and artifact tests exercise actual generation and saved
-consistency. Render-boundary tests use real files, PNGs and default-model
-computations, not mocked tool output. The separate manuscript workflow runs the
-real external renderers, checks generated-byte and PDF-pixel reproducibility,
-and retains actual pages/figures for mandatory human inspection.
+The [script tests](../tests/test_scripts.py) exercise generation and saved
+consistency. The [render input tests](../tests/test_rendering_inputs.py) and
+[render output tests](../tests/test_rendering.py) use real files, PNGs, and
+default-model computations. The separate
+[hosted manuscript job](../.github/workflows/ci.yml) runs the contained
+renderer twice, checks generated-byte and PDF-pixel reproducibility, and
+retains pages and figures for human inspection.
 
 ## Interpret coverage as software evidence only
 
