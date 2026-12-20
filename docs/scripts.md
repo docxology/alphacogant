@@ -9,7 +9,7 @@ owns registry/manifest semantics.
 
 ## Run the demo or generate manuscript products
 
-| Script | Purpose | Delegates to | Command |
+| Script | Purpose | Selected delegates | Command |
 |--------|---------|--------------|---------|
 | `run_alphacogant_demo.py` | Demo: model, filtering, EFE/action values and separate t-RSI predicate example; writes a non-manuscript comparison figure | `alphacogant.model.generative_model`, `alphacogant.efe.free_energy`, `alphacogant.trsi.t_rsi`, `alphacogant.viz.value_decomposition` | `uv run --locked python scripts/run_alphacogant_demo.py` |
 | `y_generate_figures.py` | Batch runner: executes every `scripts/figures/fig_*.py` deterministically (Agg backend), verifies each PNG lands, stops on first failure | all `scripts/figures/fig_*.py` | `uv run --locked python scripts/y_generate_figures.py` |
@@ -20,7 +20,9 @@ owns registry/manifest semantics.
 
 ## Locate registered manuscript figure producers
 
-Each script renders one deterministic PNG into `output/figures/`, using engine
+The [figure batch runner](../scripts/y_generate_figures.py) checks that each
+producer writes its expected file. Each script renders one deterministic PNG
+into `output/figures/`, using engine
 functions/constants for displayed scientific quantities. Provenance appears inside
 each figure: analytical schematics/direct evaluations use ANALYTIC, prediction-only
 trajectories REDUCED_SIM, and synthetic perturbation diagnostics BOOTSTRAP.
@@ -28,7 +30,7 @@ The graphical abstract, dictionary, factor graph and corporate loop use legible
 in-diagram provenance rather than relying on a shared tiny footer.
 `cover_art.png` is registered from the abstract chapter, not a no-footer cover exception.
 
-| Script | Purpose | Delegates to | Provenance mode | Command |
+| Script | Purpose | Selected delegates | Provenance mode | Command |
 |--------|---------|--------------|--------|---------|
 | `fig_aif_dictionary.py` | Channel/state/dependency table and decision-term key | `model.channels`, `viz.plot_style` | ANALYTIC | `uv run --locked python scripts/figures/fig_aif_dictionary.py` |
 | `fig_belief_trajectory.py` | Multi-cycle belief trajectory under the greedy policy | `stats.simulation`, `viz.plot_style` | REDUCED_SIM | `uv run --locked python scripts/figures/fig_belief_trajectory.py` |

@@ -3,7 +3,7 @@
 ## Install and exercise the standalone engine
 
 ```bash
-# From a fresh checkout; Python (the bound in `pyproject.toml`) or newer and uv are required.
+# From a fresh checkout with uv and a Python version allowed by pyproject.toml.
 uv sync --locked --extra dev
 uv run --locked alphacogant validate models/alphafund_ewm.md
 uv run --locked alphacogant export --cogant -o output/model.gnn.md
@@ -23,8 +23,9 @@ The trace binds the exact source bytes, coefficients, filtering, EFE scores, and
 selected actions. The existing `simulate_trajectory` API records open-loop
 predictions; t-RSI is a separate paired synthetic diagnostic whose scalar threshold
 does not gate actions or updates. Chronological input integrity remains caller-owned.
-See [CONTRIBUTING.md](contributing.md) for CI parity and
-wheel installation checks.
+See the [CLI parser](../src/alphacogant/__main__.py) for argument definitions
+and the [CLI tests](../tests/test_inference_cli.py) for executable examples.
+The [contributing guide](contributing.md) covers CI and wheel installation checks.
 
 See the [documentation index](README.md) for the model contract, output
 inventory, and manuscript rendering.
