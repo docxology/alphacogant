@@ -85,9 +85,11 @@ absence is recorded separately and is not a zero-cost observation.
 
 ## Historical 1.2.1 release measurement
 
-A matched local Python 3.15.0 / NumPy 2.5.4 macOS arm64 run, with all three
-recorded BLAS/OpenMP thread settings set to 1 and five wall samples per workload,
-compared v1.1.1 against v1.2.1:
+The [v1.2.1 release guide](https://github.com/docxology/alphacogant/blob/5785c6ffbbaebbcbd5a1fdbe3f344ccc7612f8e9/docs/performance.md#release-measurement)
+reports the local v1.1.1–v1.2.1 comparison below. It describes Python 3.15.0 and
+NumPy 2.5.4 on macOS arm64, recorded BLAS/OpenMP thread settings of 1, and five
+wall samples per workload. The original local raw samples are unavailable in
+the reviewed public records.
 
 | Workload | v1.1.1 median | v1.2.1 median | Ratio |
 | --- | ---: | ---: | ---: |
@@ -98,6 +100,14 @@ compared v1.1.1 against v1.2.1:
 These measurements describe this host and workload. They are not CI thresholds or
 performance guarantees. The profiling command above produces source-bound raw
 samples for new environments.
+
+The [v1.2.1 tag CI run](https://github.com/docxology/alphacogant/actions/runs/38998540387)
+and [same-commit main CI run](https://github.com/docxology/alphacogant/actions/runs/38998540247)
+record separate bootstrap profiles on Linux x86_64 using Python 3.15.0 and
+NumPy 2.5.4. Each recorded three wall samples at `n=16`, horizon `8`, and seed
+`7` under the [tagged CI workflow](https://github.com/docxology/alphacogant/blob/5785c6ffbbaebbcbd5a1fdbe3f344ccc7612f8e9/.github/workflows/ci.yml#L22-L40).
+Those profiles cover a different workload and environment from the local
+comparison.
 
 CI requires wheels for NumPy, Matplotlib, Pillow, ContourPy and KiwiSolver.
 Version 1.2.1 refreshes these locks for Linux CPython 3.15 rather than compiling
