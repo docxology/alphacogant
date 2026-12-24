@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import SupportsFloat, cast
 
 import numpy as np
 
@@ -19,10 +18,16 @@ _ALIASES: dict[str, tuple[str, ...]] = {
 }
 
 
+_REAL_NUMBERS = (int, float, np.integer, np.floating)
+
+
 def _resolve_count(spec: Mapping[str, object], channel: str) -> float:
     for key in _ALIASES[channel]:
         if key in spec:
-            value = float(cast(SupportsFloat, spec[key]))
+            raw = spec[key]
+            if isinstance(raw, bool) or not isinstance(raw, _REAL_NUMBERS):
+                raise ValueError(f"{key} must be a finite, non-negative number.")
+            value = float(raw)
             if not np.isfinite(value):
                 raise ValueError(f"{key} must be finite.")
             if value < 0.0:

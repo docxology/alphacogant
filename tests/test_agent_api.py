@@ -141,6 +141,62 @@ def test_python_none_convenience_is_not_json_null_admission():
     assert response["error"]["code"] == "invalid_request"
 
 
+def _uninstalled(*args: str, stdin: str | None = None):
+    script = (
+        "import importlib.metadata as md, sys\n"
+        "import alphacogant.api as api\n"
+        "from alphacogant.__main__ import main\n"
+        "api.version = lambda name: (_ for _ in ()).throw(md.PackageNotFoundError(name))\n"
+        "raise SystemExit(main(sys.argv[1:]))\n"
+    )
+    return subprocess.run(
+        [sys.executable, "-c", script, *args],
+        input=stdin,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+
+
+def test_diagnostics_without_distribution_metadata_reports_unhealthy(monkeypatch):
+    import alphacogant.api as api
+
+    def missing(name: str) -> str:
+        raise api.PackageNotFoundError(name)
+
+    monkeypatch.setattr(api, "version", missing)
+    response = handle_request({"id": "health", "method": "diagnostics"})
+    assert response["ok"] is True
+    result = response["result"]
+    assert result["healthy"] is False
+    assert result["distribution_version"] is None
+    assert result["distribution_metadata"] == "unavailable"
+    assert result["model_round_trip"] == "passed"
+    json.dumps(response, allow_nan=False)
+
+
+def test_uninstalled_doctor_reports_health_envelope_without_traceback():
+    result = _uninstalled("doctor", "--json")
+    assert result.returncode == 2 and not result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["result"]["healthy"] is False
+    assert payload["result"]["distribution_version"] is None
+
+
+def test_uninstalled_diagnostics_does_not_break_jsonl_stream():
+    result = _uninstalled(
+        "request",
+        stdin='{"id":"health","method":"diagnostics"}\n'
+        '{"id":"caps","method":"capabilities"}\n',
+    )
+    assert result.returncode == 0 and not result.stderr
+    rows = [json.loads(line) for line in result.stdout.splitlines()]
+    assert [row["ok"] for row in rows] == [True, True]
+    assert rows[0]["id"] == "health" and rows[0]["result"]["healthy"] is False
+    assert rows[1]["id"] == "caps" and rows[1]["result"]["api_version"] == "1.0"
+
+
 def test_jsonl_parser_and_computation_errors_leave_next_frame_runnable(model):
     source = model_to_gnn(model)
     long_identifier = source.replace(

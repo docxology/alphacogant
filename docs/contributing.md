@@ -50,6 +50,24 @@ use `uv sync --python 3.11 --locked --extra dev` to exercise the oldest supporte
 shown in [upstream compatibility](upstream_compatibility.md) when changing
 the bridge. It is intentionally separate from ordinary installation.
 
+## Dependency audit
+
+CI runs an advisory audit of the locked dependency set on every push and pull
+request:
+
+```bash
+uv export --locked --all-extras --no-emit-project --no-hashes -o requirements-audit.txt
+uvx pip-audit==2.10.1 -r requirements-audit.txt --no-deps --disable-pip --progress-spinner off
+```
+
+The `dependency-audit` CI job reports findings but does not block merges,
+because an upstream advisory can be published before a fixed release exists
+(for example against a currently locked `pillow`). Triage each finding before a
+release: refresh the lockfile to a fixed version when one exists, apply an
+explicit, documented ignore only for an advisory that cannot be fixed, and
+record accepted risk in the release notes with a tracking link. Never suppress
+a finding silently.
+
 ## Artifacts and releases
 
 Business logic belongs in `src/alphacogant`; scripts orchestrate it. Generated
