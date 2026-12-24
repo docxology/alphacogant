@@ -17,3 +17,4 @@ coverage_project.json
 build/
 dist/
 coverage.xml
+requirements-audit.txt

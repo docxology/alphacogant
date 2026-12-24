@@ -73,6 +73,22 @@ jobs:
           path: dist/
           if-no-files-found: error
           compression-level: 0
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Advisory by policy: unpublished fixes for a locked dependency (for example
+    # an upstream advisory without a fixed release) must not block unrelated
+    # merges. Triage the reported findings before each release.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # Node 24
+      - name: Export the locked dependency set
+        run: uv export --locked --all-extras --no-emit-project --no-hashes -o requirements-audit.txt
+      - name: Audit the locked dependency set
+        run: uvx pip-audit==2.10.1 -r requirements-audit.txt --no-deps --disable-pip --progress-spinner off
   cogant:
     runs-on: ubuntu-latest
     timeout-minutes: 15

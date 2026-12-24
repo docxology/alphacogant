@@ -11,7 +11,7 @@ import math
 import platform
 from collections.abc import Mapping
 from copy import deepcopy
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 
 import numpy as np
 
@@ -229,11 +229,17 @@ class Client:
             from alphacogant import __version__
 
             model_from_gnn(model_to_gnn(default_model()))
-            installed = version("alphacogant")
+            try:
+                installed: str | None = version("alphacogant")
+            except PackageNotFoundError:
+                installed = None
             return {
                 "healthy": installed == __version__,
                 "package_version": __version__,
                 "distribution_version": installed,
+                "distribution_metadata": (
+                    "installed" if installed is not None else "unavailable"
+                ),
                 "python": platform.python_version(),
                 "numpy": np.__version__,
                 "source_sha256": source_fingerprint(),
@@ -302,7 +308,7 @@ def handle_request(request: object) -> dict[str, object]:
             "ok": True,
             "result": json_value(result),
         }
-    except (ValueError, TypeError, LookupError, OSError, RecursionError) as exc:
+    except (ValueError, TypeError, LookupError, OSError, RecursionError, ImportError) as exc:
         code = "method_not_found" if isinstance(exc, LookupError) else "invalid_request"
         return {
             "schema_version": API_VERSION,

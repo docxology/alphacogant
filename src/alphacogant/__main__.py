@@ -184,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     except BrokenPipeError:
         return 0
-    except (OSError, ValueError, TypeError, LookupError, RecursionError) as exc:
+    except (OSError, ValueError, TypeError, LookupError, RecursionError, ImportError) as exc:
         if getattr(args, "json", False):
             print(
                 _json(
