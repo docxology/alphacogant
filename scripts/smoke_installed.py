@@ -21,6 +21,11 @@ from importlib.resources import files
 from pathlib import Path
 
 
+def _require(condition: bool, message: str) -> None:
+    if not condition:
+        raise RuntimeError(message)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", required=True, type=Path)
@@ -38,12 +43,20 @@ def main() -> int:
     ):
         raise ValueError("Smoke did not import the isolated environment's installed wheel.")
     expected = tomllib.loads((source / "pyproject.toml").read_text())["project"]["version"]
-    assert alphacogant.__version__ == version("alphacogant") == expected
+    _require(
+        alphacogant.__version__ == version("alphacogant") == expected,
+        f"Installed version mismatch: import={alphacogant.__version__}, "
+        f"metadata={version('alphacogant')}, expected={expected}",
+    )
     spec = files("alphacogant").joinpath("SPEC.md").read_bytes()
     spec_sha = hashlib.sha256(spec).hexdigest()
-    assert spec_sha == hashlib.sha256((source / "src/alphacogant/SPEC.md").read_bytes()).hexdigest()
+    _require(
+        spec_sha
+        == hashlib.sha256((source / "src/alphacogant/SPEC.md").read_bytes()).hexdigest(),
+        "Packaged SPEC.md does not match the source checkout.",
+    )
     model_from_gnn(model_to_gnn(alphacogant.default_model()))
-    assert Client().call("diagnostics")["healthy"]
+    _require(Client().call("diagnostics")["healthy"], "Installed diagnostics are unhealthy.")
     console = shutil.which("alphacogant")
     if console is None or Path(console).parent.resolve() != (Path(sys.prefix) / "bin").resolve():
         raise ValueError("Console entrypoint does not belong to the isolated wheel environment.")
@@ -56,19 +69,37 @@ def main() -> int:
             stdin=subprocess.DEVNULL if request is None else None,
             cwd=Path.cwd(), env=environment, capture_output=True, text=True, timeout=60,
         )
-        assert child.returncode == status, (child.returncode, child.stderr)
+        _require(
+            child.returncode == status,
+            f"Expected exit status {status}, got {child.returncode}: {child.stderr}",
+        )
         return child.stdout
 
-    assert invoke("--version").strip() == f"alphacogant {expected}"
+    _require(
+        invoke("--version").strip() == f"alphacogant {expected}",
+        "Installed console entrypoint reported the wrong version.",
+    )
     doctor = json.loads(invoke("doctor", "--json"))
-    assert doctor["ok"] and doctor["result"]["healthy"]
+    _require(
+        doctor["ok"] and doctor["result"]["healthy"],
+        "Installed console doctor reported an unhealthy result.",
+    )
     request = json.dumps({"id": "installed", "method": "simulation.run", "params": {
         "horizon": 2, "policy": "hold", "seed": 7,
     }}) + "\n"
     response = json.loads(invoke("request", request=request))
-    assert response["id"] == "installed" and response["ok"]
-    assert response["result"]["summary"]["horizon"] == "2"
-    assert response["result"]["trajectory"]["action_history"] == [5, 5]
+    _require(
+        response["id"] == "installed" and response["ok"],
+        "Installed JSONL request did not succeed.",
+    )
+    _require(
+        response["result"]["summary"]["horizon"] == "2",
+        "Installed JSONL request returned the wrong horizon.",
+    )
+    _require(
+        response["result"]["trajectory"]["action_history"] == [5, 5],
+        "Installed JSONL request returned an unexpected action history.",
+    )
     import numpy as np
 
     huge_source = model_to_gnn(alphacogant.default_model(
@@ -79,9 +110,18 @@ def main() -> int:
     }}
     frames = invoke("request", request=json.dumps(overflow) + "\n" + request, status=2)
     failed, recovered = [json.loads(line) for line in frames.splitlines()]
-    assert failed["id"] == "overflow" and not failed["ok"]
-    assert failed["error"]["code"] == "invalid_request"
-    assert recovered["id"] == "installed" and recovered["ok"]
+    _require(
+        failed["id"] == "overflow" and not failed["ok"],
+        "Installed JSONL overflow frame did not report the expected failure.",
+    )
+    _require(
+        failed["error"]["code"] == "invalid_request",
+        "Installed JSONL overflow frame returned the wrong error code.",
+    )
+    _require(
+        recovered["id"] == "installed" and recovered["ok"],
+        "Installed JSONL stream did not recover after the rejected frame.",
+    )
     with tempfile.TemporaryDirectory(dir=Path.cwd(), prefix="boundary-") as directory:
         model_path = Path(directory) / "extreme.gnn.md"
         output_path = Path(directory) / "must-not-exist.json"
@@ -90,8 +130,11 @@ def main() -> int:
             "simulate", "--source", str(model_path), "--horizon", "32",
             "--policy", "hold", "--json", "-o", str(output_path), status=2,
         ))
-        assert not rejected["ok"] and rejected["error"]["code"] == "invalid_request"
-        assert not output_path.exists()
+        _require(
+            not rejected["ok"] and rejected["error"]["code"] == "invalid_request",
+            "Installed CLI accepted an invalid extreme model.",
+        )
+        _require(not output_path.exists(), "Installed CLI wrote output for an invalid request.")
     # Manuscript sources are deliberately not fabricated inside the wheel.
     try:
         alphacogant.generate_variables(n=2)
