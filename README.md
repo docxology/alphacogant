@@ -126,3 +126,8 @@ self-forecasting loop and GNN factor graph remain separate explanatory figures.
 > **Not financial advice.** AlphaCOGANT is a modeling and integrity instrument. The
 > GNN model is illustrative; generated numerics describe that model, not
 > AlphaFund's proprietary books. Token coverage is not empirical calibration.
+
+## Repository standard
+
+Run the test suite as described in [docs/verification.md](docs/verification.md).
+Cite this repository using [CITATION.cff](CITATION.cff).
