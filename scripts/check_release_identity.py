@@ -24,10 +24,13 @@ def main() -> int:
     changelog = (PROJECT_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     import re
 
-    releases = [v for v in re.findall(r"(?m)^##\s+\[?([^\]\s]+)\]?", changelog) if v.lower() != "unreleased"]
+    all_releases = re.findall(r"(?m)^##\s+\[?([^\]\s]+)\]?", changelog)
+    releases = [version for version in all_releases if version.lower() != "unreleased"]
     newest = releases[0] if releases else None
     if newest != __version__:
-        raise ValueError(f"CHANGELOG newest release {newest!r} does not match __version__ {__version__!r}")
+        raise ValueError(
+            f"CHANGELOG newest release {newest!r} does not match __version__ {__version__!r}"
+        )
     receipt["changelog_version"] = newest
     if args.ref.startswith("refs/tags/"):
         expected = f"refs/tags/v{__version__}"
