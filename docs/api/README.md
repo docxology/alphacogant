@@ -20,3 +20,5 @@ defines the model arrays and observation filtering. The
 [rendering guide](../rendering_and_validation.md) own manuscript tokens,
 figures, and trusted local preflight. These maintenance operations run
 through project scripts, outside the bounded request protocol.
+
+- [Generated API index](index.md)
