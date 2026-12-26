@@ -28,6 +28,9 @@ jobs:
       - name: Bind annotated tag builds to package version and main history
         run: uv run --locked python scripts/check_release_identity.py
       - run: uv run --locked ruff check scripts src tests
+      - run: uv run --locked python scripts/build_api_docs.py --check
+      - name: REUSE license inventory lint
+        run: uvx --from "reuse[charset-normalizer]" reuse lint
       - run: uv run --locked pytest tests/ --cov=alphacogant --cov-fail-under=90 -q
         env:
           MPLBACKEND: Agg

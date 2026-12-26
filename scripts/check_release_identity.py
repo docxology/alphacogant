@@ -21,6 +21,14 @@ def main() -> int:
     parser.add_argument("--ref", default=os.environ.get("GITHUB_REF", ""))
     args = parser.parse_args()
     receipt = {"version": __version__, "ref": args.ref, "tag_checked": False}
+    changelog = (PROJECT_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    import re
+
+    releases = [v for v in re.findall(r"(?m)^##\s+\[?([^\]\s]+)\]?", changelog) if v.lower() != "unreleased"]
+    newest = releases[0] if releases else None
+    if newest != __version__:
+        raise ValueError(f"CHANGELOG newest release {newest!r} does not match __version__ {__version__!r}")
+    receipt["changelog_version"] = newest
     if args.ref.startswith("refs/tags/"):
         expected = f"refs/tags/v{__version__}"
         if args.ref != expected:

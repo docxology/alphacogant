@@ -1,7 +1,7 @@
 version = 1
 
 [[annotations]]
-path = ["src/**", "tests/**", "scripts/**", "docs/**", "spec/**", "examples/**", "data/**", "config/**", "configs/**", "*.md", "*.cff", "*.toml", "*.yaml", "*.yml", "*.json", "run.sh"]
+path = ["**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Daniel Ari Friedman and Tucker Cahill Chambers"
 SPDX-License-Identifier = "MIT"
